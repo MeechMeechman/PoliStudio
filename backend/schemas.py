@@ -207,13 +207,14 @@ class EventRead(EventBase):
         orm_mode = True
 
 class RSVPBase(BaseModel):
-    user_id: int
+    user_id: Optional[int] = None
     status: str
 
 class RSVPCreate(RSVPBase):
     pass
 
 class RSVPRead(RSVPBase):
+    user_id: int
     id: int
     event_id: int
 
@@ -229,6 +230,40 @@ class EventVolunteerCreate(EventVolunteerBase):
 class EventVolunteerRead(EventVolunteerBase):
     id: int
     event_id: int
+
+    class Config:
+        orm_mode = True
+
+
+class CampaignGoalBase(BaseModel):
+    title: str
+    target_type: str = "custom"
+    target_value: float
+    current_value: float = 0.0
+    due_date: Optional[datetime] = None
+    priority: str = "medium"
+    notes: Optional[str] = None
+    status: str = "active"
+
+
+class CampaignGoalCreate(CampaignGoalBase):
+    pass
+
+
+class CampaignGoalUpdate(BaseModel):
+    title: Optional[str] = None
+    target_type: Optional[str] = None
+    target_value: Optional[float] = None
+    current_value: Optional[float] = None
+    due_date: Optional[datetime] = None
+    priority: Optional[str] = None
+    notes: Optional[str] = None
+    status: Optional[str] = None
+
+
+class CampaignGoalRead(CampaignGoalBase):
+    id: int
+    created_at: datetime
 
     class Config:
         orm_mode = True

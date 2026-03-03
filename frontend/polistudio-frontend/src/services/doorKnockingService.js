@@ -1,20 +1,5 @@
 import apiClient from './apiClient';
 
-const API_BASE_URL = 'http://127.0.0.1:8000';
-
-// Helper function to get auth headers
-const getAuthHeaders = () => {
-  const token = localStorage.getItem('auth_token');
-  // Return an empty object if no token exists to avoid sending malformed headers
-  if (!token) {
-    console.warn('No auth token found in localStorage');
-    return {};
-  }
-  return {
-    'Authorization': `Bearer ${token}`
-  };
-};
-
 export async function getTurfs() {
   try {
     const response = await apiClient.get('/door-knocking/turf');
@@ -88,20 +73,8 @@ export async function getVolunteers() {
 
 export async function logCanvassingInteraction(logData) {
   try {
-    // For volunteer interactions, we don't require authentication
-    const response = await fetch(`${API_BASE_URL}/door-knocking/canvassing-log`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(logData)
-    });
-    
-    if (!response.ok) {
-      throw new Error('Failed to log interaction');
-    }
-    
-    return await response.json();
+    const response = await apiClient.post('/door-knocking/canvassing-log', logData);
+    return response.data;
   } catch (error) {
     console.error('Error logging canvassing interaction:', error);
     throw error;

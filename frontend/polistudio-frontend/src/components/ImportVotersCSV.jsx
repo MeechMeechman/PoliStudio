@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import apiClient from '../services/apiClient';
 
 function ImportVotersCSV() {
   const [file, setFile] = useState(null);
@@ -37,17 +38,10 @@ Jane,Smith,456 Elm St,4,555-0124,jane@example.com`;
     setUploading(true);
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/import/voters', {
-        method: 'POST',
-        body: formData
+      const response = await apiClient.post('/import/voters', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
       });
-      
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.detail || 'Failed to upload CSV');
-      }
-      
-      const data = await response.json();
+      const data = response.data;
       setStatus(`Successfully imported ${data.imported_count} voters!`);
       setFile(null);
       const fileInput = document.querySelector('input[type="file"]');

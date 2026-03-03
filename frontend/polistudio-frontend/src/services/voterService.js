@@ -1,8 +1,5 @@
 import apiClient from './apiClient';
 
-// For local dev, our backend is on port 8000
-const API_BASE_URL = 'http://127.0.0.1:8000';
-
 export async function getVoters() {
   try {
     const response = await apiClient.get('/voters/');

@@ -27,13 +27,6 @@ import Account from './components/Account';
 import Layout from './components/Layout';
 import LandingPage from './components/LandingPage';
 
-const ComingSoon = ({ feature }) => (
-  <div className="coming-soon">
-    <h1>{feature}</h1>
-    <p>We're working hard to bring you the best {feature.toLowerCase()} tools. Stay tuned for updates!</p>
-  </div>
-);
-
 function App() {
   return (
     <Router>

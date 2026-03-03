@@ -1,8 +1,9 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
+import React, { createContext, useState, useEffect, useContext, useCallback } from 'react';
 import axios from 'axios';
 
 // Create the authentication context
 const AuthContext = createContext();
+const API_BASE_URL = 'http://127.0.0.1:8000';
 
 // Custom hook to use the auth context
 export const useAuth = () => useContext(AuthContext);
@@ -12,32 +13,21 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true); // Start loading
   const [isAuthenticated, setIsAuthenticated] = useState(false); // Start not authenticated
 
-  useEffect(() => {
-    console.log('[AuthContext] useEffect running');
-    // Check if user is logged in on component mount
-    const token = localStorage.getItem('token');
-    console.log('[AuthContext] Token from localStorage:', token);
-
-    if (token) {
-      console.log('[AuthContext] Token found, setting isAuthenticated = true');
-      setIsAuthenticated(true);
-      // You could fetch user data here if needed
-      // fetchUserData();
-    } else {
-      console.log('[AuthContext] No token found, isAuthenticated remains false');
-    }
-
-    console.log('[AuthContext] Setting loading = false');
-    setLoading(false);
+  // Logout function
+  const logout = useCallback(() => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('tokenType');
+    setCurrentUser(null);
+    setIsAuthenticated(false);
   }, []);
 
   // Function to fetch user data
-  const fetchUserData = async () => {
+  const fetchUserData = useCallback(async () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) return;
 
-      const response = await axios.get('http://localhost:8000/auth/me', {
+      const response = await axios.get(`${API_BASE_URL}/auth/me`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -48,12 +38,22 @@ export const AuthProvider = ({ children }) => {
       console.error('Error fetching user data:', error);
       logout(); // Logout if token is invalid
     }
-  };
+  }, [logout]);
+
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+
+    if (token) {
+      setIsAuthenticated(true);
+      fetchUserData();
+    }
+    setLoading(false);
+  }, [fetchUserData]);
 
   // Login function
   const login = async (email, password) => {
     try {
-      const response = await axios.post('http://localhost:8000/auth/login', {
+      const response = await axios.post(`${API_BASE_URL}/auth/login`, {
         email,
         password
       });
@@ -62,7 +62,7 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem('token', response.data.access_token);
         localStorage.setItem('tokenType', response.data.token_type);
         setIsAuthenticated(true);
-        // fetchUserData(); // Fetch user data after login
+        fetchUserData();
         return { success: true };
       }
     } catch (error) {
@@ -77,7 +77,7 @@ export const AuthProvider = ({ children }) => {
   // Register function
   const register = async (email, password) => {
     try {
-      const response = await axios.post('http://localhost:8000/auth/register', {
+      const response = await axios.post(`${API_BASE_URL}/auth/register`, {
         email,
         password,
         is_active: true
@@ -93,14 +93,6 @@ export const AuthProvider = ({ children }) => {
         error: error.response?.data?.detail || 'Registration failed. Please try again.'
       };
     }
-  };
-
-  // Logout function
-  const logout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('tokenType');
-    setCurrentUser(null);
-    setIsAuthenticated(false);
   };
 
   // Create the auth value object

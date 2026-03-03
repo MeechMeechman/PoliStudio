@@ -3,10 +3,10 @@ import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
-import axios from 'axios';
 import EventForm from './EventForm';
 import EventDetailsModal from './EventDetailsModal';
 import '../styles/EventsCalendar.css';
+import apiClient from '../services/apiClient';
 
 const EventsCalendar = () => {
   const [events, setEvents] = useState([]);
@@ -17,7 +17,7 @@ const EventsCalendar = () => {
 
   const fetchEvents = async () => {
     try {
-      const response = await axios.get('http://127.0.0.1:8000/events');
+      const response = await apiClient.get('/events/');
       const calendarEvents = response.data.map(event => ({
         id: event.id,
         title: event.name,

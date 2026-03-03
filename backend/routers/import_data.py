@@ -4,14 +4,16 @@ from fastapi import APIRouter, UploadFile, File, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from database import get_db
-from models import Voter
+from models import Voter, User
+from auth import get_current_user
 
 router = APIRouter(prefix="/import", tags=["import"])
 
 @router.post("/voters")
 async def import_voters_csv(
     file: UploadFile = File(...), 
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """
     Upload a CSV file of voters in the format:
@@ -51,7 +53,8 @@ async def import_voters_csv(
             address=row.get("address", "").strip(),
             support_level=support_level,
             phone=row.get("phone", "").strip(),
-            email=row.get("email", "").strip()
+            email=row.get("email", "").strip(),
+            user_id=current_user.id,
         )
         db.add(voter)
         imported_count += 1

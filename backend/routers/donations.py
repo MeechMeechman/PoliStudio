@@ -1,14 +1,17 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from models import Donor
+from models import Donor, User
 from database import get_db
 from collections import defaultdict
+from auth import get_current_user
 
 router = APIRouter()
 
 @router.get("/donations/report")
-def donation_report(db: Session = Depends(get_db)):
-    donors = db.query(Donor).all()
+def donation_report(
+    db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    donors = db.query(Donor).filter(Donor.user_id == current_user.id).all()
     
     # Calculate total donations (ignoring donors with no donation amount)
     total_donations = sum(d.amount_donated for d in donors if d.amount_donated is not None)

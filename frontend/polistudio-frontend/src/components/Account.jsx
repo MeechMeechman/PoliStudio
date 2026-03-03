@@ -1,27 +1,25 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import '../styles/Account.css';
 
 const Account = () => {
-  const { isAuthenticated, setIsAuthenticated } = useAuth();
-  const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('profile');
+  const { currentUser } = useAuth();
+  const location = useLocation();
+  const queryParams = new URLSearchParams(location.search);
+  const [activeTab, setActiveTab] = useState(queryParams.get('tab') || 'profile');
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [message, setMessage] = useState({ text: '', type: '' });
 
-  // Logout function
-  const handleLogout = () => {
-    // Clear the token
-    localStorage.removeItem('token');
-    // Update auth state
-    setIsAuthenticated(false);
-    // Redirect to login
-    navigate('/login');
-  };
+  useEffect(() => {
+    const tab = new URLSearchParams(location.search).get('tab');
+    if (tab) {
+      setActiveTab(tab);
+    }
+  }, [location.search]);
 
   // Password change handler
   const handlePasswordChange = async (e) => {
@@ -43,7 +41,7 @@ const Account = () => {
       const token = localStorage.getItem('token');
       // Call the backend endpoint to change password
       await axios.post(
-        'http://localhost:8000/auth/change-password',
+        'http://127.0.0.1:8000/auth/change-password',
         {
           old_password: oldPassword,
           new_password: newPassword
@@ -116,8 +114,8 @@ const Account = () => {
             <h2>Your Profile</h2>
             <p>Update your personal information and campaign details.</p>
             <div className="profile-info-placeholder">
-              <p>Profile details will be implemented in a future update.</p>
-              <p>This will include personal information, campaign details, and preferences.</p>
+              <p><strong>Email:</strong> {currentUser?.email || 'Not available'}</p>
+              <p><strong>Account status:</strong> {currentUser?.is_active ? 'Active' : 'Inactive'}</p>
             </div>
           </div>
         )}

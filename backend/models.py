@@ -26,6 +26,7 @@ class User(Base):
     canvassing_logs = relationship("CanvassingLog", back_populates="user", cascade="all, delete-orphan")
     rsvps = relationship("RSVP", back_populates="user", cascade="all, delete-orphan")
     event_volunteers = relationship("EventVolunteer", back_populates="user", cascade="all, delete-orphan")
+    campaign_goals = relationship("CampaignGoal", back_populates="user", cascade="all, delete-orphan")
 
 class Voter(Base):
     __tablename__ = "voters"
@@ -176,3 +177,21 @@ class EventVolunteer(Base):
     user = relationship("User", back_populates="event_volunteers")
     event = relationship("Event", back_populates="volunteers")
     # Optionally add a relationship to the Volunteer model
+
+
+class CampaignGoal(Base):
+    __tablename__ = "campaign_goals"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String, nullable=False)
+    target_type = Column(String, nullable=False, default="custom")  # calls, donations, supporters, volunteers, events
+    target_value = Column(Float, nullable=False)
+    current_value = Column(Float, nullable=False, default=0.0)
+    due_date = Column(DateTime, nullable=True)
+    priority = Column(String, nullable=False, default="medium")  # low, medium, high
+    notes = Column(Text, nullable=True)
+    status = Column(String, nullable=False, default="active")  # active, completed, at_risk
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+
+    user = relationship("User", back_populates="campaign_goals")

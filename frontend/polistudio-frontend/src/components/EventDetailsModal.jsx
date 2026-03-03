@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import apiClient from '../services/apiClient';
 
 const EventDetailsModal = ({ event, onClose, onEventUpdated }) => {
   const [rsvpStatus, setRsvpStatus] = useState('');
@@ -7,7 +7,7 @@ const EventDetailsModal = ({ event, onClose, onEventUpdated }) => {
 
   const fetchRSVPs = async () => {
     try {
-      const response = await axios.get(`http://127.0.0.1:8000/events/${event.id}/rsvp`);
+      const response = await apiClient.get(`/events/${event.id}/rsvp`);
       setRsvpList(response.data);
     } catch (error) {
       console.error('Error fetching RSVPs:', error);
@@ -22,10 +22,7 @@ const EventDetailsModal = ({ event, onClose, onEventUpdated }) => {
     if (!rsvpStatus)
       return alert('Please select an RSVP status');
     try {
-      await axios.post(`http://127.0.0.1:8000/events/${event.id}/rsvp`, {
-        user_id: 1, // Replace with actual user id
-        status: rsvpStatus
-      });
+      await apiClient.post(`/events/${event.id}/rsvp`, { status: rsvpStatus });
       fetchRSVPs();
       alert('RSVP submitted successfully');
     } catch (error) {

@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import axios from 'axios';
+import React, { useState, useEffect, useRef } from 'react';
 import '../styles/DonorTracking.css';
 import Chart from 'chart.js/auto';
+import apiClient from '../services/apiClient';
 
 function DonorTracking() {
   const [donors, setDonors] = useState([]);
@@ -18,7 +18,7 @@ function DonorTracking() {
 
   const fetchDonors = async () => {
     try {
-      const response = await axios.get('http://127.0.0.1:8000/donors');
+      const response = await apiClient.get('/donors/');
       setDonors(response.data);
     } catch (error) {
       console.error('Error fetching donors', error);
@@ -27,7 +27,7 @@ function DonorTracking() {
 
   const fetchAnalytics = async () => {
     try {
-      const response = await axios.get('http://127.0.0.1:8000/donations/report');
+      const response = await apiClient.get('/donations/report');
       console.log('Analytics data:', response.data);
       let analyticsData = response.data;
       // If the trends object is missing or empty, use fallback dummy data.
@@ -64,7 +64,7 @@ function DonorTracking() {
   const handleDeleteDonor = async (donorId) => {
     if (window.confirm('Are you sure you want to delete this donor?')) {
       try {
-        await axios.delete(`http://127.0.0.1:8000/donors/${donorId}`);
+        await apiClient.delete(`/donors/${donorId}`);
         fetchDonors();
       } catch (err) {
         console.error(err);
@@ -83,21 +83,39 @@ function DonorTracking() {
   };
 
   const handleExportReport = () => {
-    axios
-      .get('http://127.0.0.1:8000/donations/report', { responseType: 'blob' })
-      .then((response) => {
-        const url = window.URL.createObjectURL(new Blob([response.data]));
-        const link = document.createElement('a');
-        link.href = url;
-        link.setAttribute('download', 'donations_report.csv');
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-      })
-      .catch((err) => {
-        console.error(err);
-        alert('Failed to export report');
-      });
+    const headers = ['Name', 'Email', 'Phone', 'Total Contributions', 'Last Donation Date'];
+    const rows = donors.map((donor) => [
+      donor.name,
+      donor.email,
+      donor.phone || '',
+      donor.amount_donated || 0,
+      donor.last_donation_date ? new Date(donor.last_donation_date).toLocaleDateString() : ''
+    ]);
+
+    const csv = [
+      headers.join(','),
+      ...rows.map((row) =>
+        row
+          .map((value) => {
+            const text = String(value ?? '');
+            if (text.includes(',') || text.includes('"') || text.includes('\n')) {
+              return `"${text.replace(/"/g, '""')}"`;
+            }
+            return text;
+          })
+          .join(',')
+      )
+    ].join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'donors_export.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -132,7 +150,7 @@ function DonorTracking() {
               </tr>
             </thead>
             <tbody>
-              {donors.map((donor) => (
+              {donors.filter(handleSearch).map((donor) => (
                 <tr key={donor.id}>
                   <td>{donor.name}</td>
                   <td>{donor.email}</td>
@@ -266,9 +284,9 @@ function DonorForm({ onClose, onDonorAdded, donor }) {
 
     try {
       if (donor) {
-        await axios.put(`http://127.0.0.1:8000/donors/${donor.id}`, payload);
+        await apiClient.put(`/donors/${donor.id}`, payload);
       } else {
-        await axios.post(`http://127.0.0.1:8000/donors`, payload);
+        await apiClient.post('/donors/', payload);
       }
       onDonorAdded();
     } catch (err) {
@@ -352,7 +370,7 @@ function CSVImportModal({ onClose, onImportSuccess }) {
     const formData = new FormData();
     formData.append('file', file);
     try {
-      await axios.post('http://127.0.0.1:8000/donors/import', formData, {
+      await apiClient.post('/donors/import', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       onImportSuccess();

@@ -6,7 +6,7 @@ from schemas import DonorCreate, DonorRead
 from database import get_db
 from auth import get_current_user
 
-router = APIRouter(tags=["donors"])
+router = APIRouter(prefix="/donors", tags=["donors"])
 
 @router.get("/", response_model=list[DonorRead])
 def list_donors(campaign_id: int = None, min_amount: float = None, max_amount: float = None, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):

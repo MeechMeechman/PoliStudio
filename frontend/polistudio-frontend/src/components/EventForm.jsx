@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import axios from 'axios';
 import '../styles/EventForm.css';
+import apiClient from '../services/apiClient';
 
 // Helper function to produce a local datetime string in the "datetime-local" input format
 function getLocalDateTimeString(date) {
@@ -32,9 +32,9 @@ const EventForm = ({ onEventCreated, eventToEdit, onClose }) => {
     e.preventDefault();
     try {
       if (eventToEdit) {
-        await axios.put(`http://127.0.0.1:8000/events/${eventToEdit.id}`, formData);
+        await apiClient.put(`/events/${eventToEdit.id}`, formData);
       } else {
-        await axios.post('http://127.0.0.1:8000/events', formData);
+        await apiClient.post('/events/', formData);
       }
       onEventCreated();
       onClose();
